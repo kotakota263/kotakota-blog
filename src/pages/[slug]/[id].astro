@@ -69,7 +69,7 @@ const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
 const seo = getSeoMeta(post, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
-	path: Astro.url.pathname.replace(/\/$/, ""),
+	path: Astro.url.pathname,
 	defaultOgImage: featuredImageUrl,
 });
 
@@ -184,7 +184,7 @@ const hasHeadings = (post.data.content ?? []).some(
 									</time>
 								)
 							}
-							<span>{readingTime} min read</span>
+							<span>約{readingTime}分で読めます</span>
 						</p>
 					</div>
 				</div>
@@ -215,7 +215,7 @@ const hasHeadings = (post.data.content ?? []).some(
 							bylines.length > 0 && (
 								<div class="post-fact">
 									<dt class="eyebrow">
-										{bylines.length === 1 ? "Author" : "Authors"}
+										書いた人
 									</dt>
 									<dd>
 										<Byline bylines={bylines} layout="list" />
@@ -226,7 +226,7 @@ const hasHeadings = (post.data.content ?? []).some(
 						{
 							publishedAt && (
 								<div class="post-fact">
-									<dt class="eyebrow">Published</dt>
+									<dt class="eyebrow">公開日</dt>
 									<dd>
 										<time datetime={publishedAt.toISOString()}>
 											{publishDate}
@@ -236,8 +236,8 @@ const hasHeadings = (post.data.content ?? []).some(
 							)
 						}
 						<div class="post-fact">
-							<dt class="eyebrow">Reading time</dt>
-							<dd>{readingTime} min</dd>
+							<dt class="eyebrow">読む時間</dt>
+							<dd>約{readingTime}分</dd>
 						</div>
 					</dl>
 				</div>
@@ -248,7 +248,7 @@ const hasHeadings = (post.data.content ?? []).some(
 					</div>
 
 					<section class="post-comments" aria-labelledby="comments-title">
-						<h2 id="comments-title" class="eyebrow">Discussion</h2>
+						<h2 id="comments-title" class="eyebrow">コメント</h2>
 						<Comments collection="posts" contentId={post.data.id} threaded />
 						<CommentForm collection="posts" contentId={post.data.id} />
 					</section>
@@ -261,12 +261,12 @@ const hasHeadings = (post.data.content ?? []).some(
 						hidden={!hasHeadings}
 						data-toc
 					>
-						<h2 id="toc-title" class="eyebrow">On this page</h2>
+						<h2 id="toc-title" class="eyebrow">目次</h2>
 						<ol class="toc__list" data-toc-list></ol>
 					</nav>
 
 					<aside class="post-widgets" aria-labelledby="widgets-title">
-						<h2 id="widgets-title" class="sr-only">More from the blog</h2>
+						<h2 id="widgets-title" class="sr-only">ほかの記事</h2>
 						<WidgetArea name="sidebar" />
 					</aside>
 				</div>
@@ -326,6 +326,53 @@ const hasHeadings = (post.data.content ?? []).some(
 			];
 			toc.hidden = headings.length === 0;
 			if (headings.length === 0) return;
+
+			headings.forEach((heading, index) => {
+				if (!heading.id) heading.id = `heading-${index}`;
+			});
+
+			// WordPress（Cocoon）と同じように、本文の最初の見出しの前に目次を入れる
+			const h2count = headings.filter((h) => h.tagName === "H2").length;
+			const firstH2 = headings.find((h) => h.tagName === "H2");
+			if (h2count >= 2 && firstH2 && !content.querySelector(".toc-box")) {
+				const box = document.createElement("nav");
+				box.className = "toc-box";
+				box.setAttribute("aria-label", "目次");
+				const details = document.createElement("details");
+				details.open = true;
+				const summary = document.createElement("summary");
+				summary.className = "toc-box__title";
+				summary.textContent = "目次";
+				const ol = document.createElement("ol");
+				ol.className = "toc-box__list";
+				let current: HTMLOListElement | null = null;
+				let h2n = 0;
+				headings.forEach((heading) => {
+					const li = document.createElement("li");
+					const a = document.createElement("a");
+					a.href = `#${heading.id}`;
+					a.textContent = heading.textContent;
+					li.appendChild(a);
+					if (heading.tagName === "H2" || !current) {
+						h2n++;
+						li.className = "toc-box__item";
+						ol.appendChild(li);
+						current = document.createElement("ol");
+						current.className = "toc-box__sub";
+						li.appendChild(current);
+					} else {
+						li.className = "toc-box__subitem";
+						current.appendChild(li);
+					}
+				});
+				ol.querySelectorAll(".toc-box__sub").forEach((s) => {
+					if (!s.children.length) s.remove();
+				});
+				details.append(summary, ol);
+				box.appendChild(details);
+				firstH2.parentNode?.insertBefore(box, firstH2);
+			}
+
 
 			const links = new Map<Element, HTMLAnchorElement>();
 			headings.forEach((heading, index) => {
@@ -1032,5 +1079,42 @@ const hasHeadings = (post.data.content ?? []).some(
 		.post-widgets :global(.widget-search__input) {
 			font-size: var(--font-size-base);
 		}
+	}
+
+	/* 本文中の目次（WordPress / Cocoon 風） */
+	:global(.toc-box) {
+		margin-block: var(--spacing-8);
+		padding: var(--spacing-5) var(--spacing-6);
+		border: 1px solid var(--color-border);
+		border-radius: 8px;
+		background: color-mix(in srgb, var(--color-text) 3%, transparent);
+		font-size: var(--font-size-sm);
+	}
+	:global(.toc-box__title) {
+		cursor: pointer;
+		font-weight: 700;
+		font-size: var(--font-size-base, 1rem);
+		text-align: center;
+	}
+	:global(.toc-box__list) {
+		margin: var(--spacing-4) 0 0;
+		padding-inline-start: 1.6em;
+		list-style: decimal;
+	}
+	:global(.toc-box__sub) {
+		margin: var(--spacing-1) 0 var(--spacing-2);
+		padding-inline-start: 1.4em;
+		list-style: disc;
+	}
+	:global(.toc-box li) {
+		margin-block: var(--spacing-1);
+		line-height: 1.6;
+	}
+	:global(.toc-box a) {
+		color: inherit;
+		text-decoration: none;
+	}
+	:global(.toc-box a:hover) {
+		text-decoration: underline;
 	}
 </style>

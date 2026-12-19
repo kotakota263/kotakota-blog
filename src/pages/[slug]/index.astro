@@ -1,0 +1,13 @@
+---
+// WordPress時代の1階層のURLを新しい場所へ転送する
+// 例：/profile/ → /pages/profile 、/feed/ → /rss.xml
+import { WP_IDS } from "../../utils/wp-ids";
+
+const PAGE_SLUGS = new Set(["privacy-policy", "profile", "otoiaswase"]);
+const slug = Astro.params.slug ?? "";
+
+if (PAGE_SLUGS.has(slug)) return Astro.redirect(`/pages/${slug}`, 301);
+if (slug === "feed") return Astro.redirect("/rss.xml", 301);
+if (WP_IDS[slug]) return Astro.redirect(`/${slug}/${WP_IDS[slug]}/`, 301);
+return Astro.rewrite("/404");
+---
