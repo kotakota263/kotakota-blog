@@ -33,10 +33,10 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.google(),
-			name: "Inter",
+			name: "Noto Sans JP",
 			cssVariable: "--font-body",
-			weights: [400, 500, 600, 700],
-			fallbacks: ["sans-serif"],
+			weights: [400, 700],
+			fallbacks: ["Hiragino Kaku Gothic ProN", "Meiryo", "sans-serif"],
 		},
 		{
 			provider: fontProviders.google(),
