@@ -16,11 +16,17 @@ import { formatDate } from "../../utils/locale";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import "../../styles/prose.css";
+import { WP_IDS } from "../../utils/wp-ids";
 
 const slug = decodeSlug(Astro.params.slug);
 
 if (!slug) {
 	return Astro.rewrite("/404");
+}
+
+// WordPress時代の記事は /記事名/番号/ に統一する
+if (WP_IDS[slug]) {
+	return Astro.redirect(`/${slug}/${WP_IDS[slug]}/`, 301);
 }
 
 const { entry: post, error, cacheHint } = await getEmDashEntry("posts", slug);
