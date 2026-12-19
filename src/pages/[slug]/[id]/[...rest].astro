@@ -1,0 +1,8 @@
+---
+// /記事/ID/feed/ や /記事/ID/amp/ など、WordPressが作っていた付属URLは記事本体へ
+import { WP_IDS } from "../../../utils/wp-ids";
+const { slug = "", id = "" } = Astro.params;
+const wpId = WP_IDS[slug];
+if (wpId && String(wpId) === id) return Astro.redirect(`/${slug}/${wpId}/`, 301);
+return Astro.rewrite("/404");
+---
