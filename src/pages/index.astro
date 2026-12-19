@@ -7,6 +7,11 @@ import {
 import Base from "../layouts/Base.astro";
 import PostCard from "../components/PostCard.astro";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import { WP_SLUGS } from "../utils/wp-ids";
+
+// WordPressの短縮URL（/?p=123）は記事へ転送
+const wpP = Astro.url.searchParams.get("p");
+if (wpP && WP_SLUGS[wpP]) return Astro.redirect(`/${WP_SLUGS[wpP]}/${wpP}/`, 301);
 
 // Limit to what we render (1 featured + 6 grid). The DB does the slicing
 // instead of fetching every post and discarding the tail in JS.
@@ -65,7 +70,7 @@ const gridPostsWithTags = gridPosts.map((post) => ({
 	<header class="band intro">
 		<div class="frame home-intro">
 			<div>
-				<p class="eyebrow">Blog</p>
+				<p class="eyebrow">ブログ</p>
 				<h1 class="intro__title">{siteTitle}</h1>
 				{siteTagline && <p class="intro__subtitle">{siteTagline}</p>}
 			</div>
@@ -97,7 +102,7 @@ const gridPostsWithTags = gridPosts.map((post) => ({
 			<section class="band section">
 				<div class="frame">
 					<div class="empty-state">
-						<h2 class="empty-state__title">No posts yet</h2>
+						<h2 class="empty-state__title">まだ記事がありません</h2>
 						<p class="empty-state__text">
 							Create your first post in the admin panel.
 						</p>
