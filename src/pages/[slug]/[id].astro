@@ -313,6 +313,34 @@ const hasHeadings = (post.data.content ?? []).some(
 		)
 	}
 
+
+	<script
+		type="application/ld+json"
+		set:html={JSON.stringify({
+			"@context": "https://schema.org",
+			"@graph": [
+				{
+					"@type": "BlogPosting",
+					headline: post.data.title,
+					description: seo.description ?? undefined,
+					image: featuredImageUrl ? [featuredImageUrl] : undefined,
+					datePublished: publishedAt ? publishedAt.toISOString() : undefined,
+					dateModified: post.data.updatedAt ? post.data.updatedAt.toISOString() : undefined,
+					mainEntityOfPage: `${Astro.url.origin}${Astro.url.pathname}`,
+					inLanguage: "ja",
+					author: { "@type": "Person", name: "さんじゃがママ", url: `${Astro.url.origin}/pages/profile` },
+					publisher: { "@type": "Organization", name: siteTitle },
+				},
+				{
+					"@type": "BreadcrumbList",
+					itemListElement: [
+						{ "@type": "ListItem", position: 1, name: "ホーム", item: `${Astro.url.origin}/` },
+						{ "@type": "ListItem", position: 2, name: post.data.title, item: `${Astro.url.origin}${Astro.url.pathname}` },
+					],
+				},
+			],
+		}).replace(/</g, "\\u003c")}
+	/>
 	<script>
 		// Build the table of contents from the body's h2/h3 headings
 		function buildToc() {
