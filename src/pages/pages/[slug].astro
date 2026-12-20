@@ -30,6 +30,7 @@ const seo = getSeoMeta(page, {
 	siteUrl: Astro.url.origin,
 	path: Astro.url.pathname.replace(/\/$/, ""),
 });
+if (Astro.params.slug === "otoiaswase") return Astro.redirect("/contact", 301);
 ---
 
 <Base
