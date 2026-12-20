@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="お問い合わせ" description="kotakotaブログ（さんじゃがママ）へのお問い合わせはこちらのフォームからどうぞ。">
+	<section class="band">
+		<div class="frame kk-contact">
+			<h1 class="kk-contact__title">お問い合わせ</h1>
+			<p class="kk-contact__lead">
+				記事の内容についてのご質問、お仕事のご依頼などは、こちらのフォームからお送りください。<br />
+				内容を確認のうえ、さんじゃがママからご返信します。
+			</p>
+			<form class="kk-form" id="kk-contact-form" novalidate>
+				<label>お名前<span class="req">必須</span>
+					<input type="text" name="name" required maxlength="100" autocomplete="name" />
+				</label>
+				<label>メールアドレス<span class="req">必須</span>
+					<input type="email" name="email" required maxlength="200" autocomplete="email" />
+				</label>
+				<label>お問い合わせの種類
+					<select name="kind">
+						<option value="">選んでください</option>
+						<option>記事について</option>
+						<option>お仕事のご依頼</option>
+						<option>その他</option>
+					</select>
+				</label>
+				<label>お問い合わせ内容<span class="req">必須</span>
+					<textarea name="message" required rows="8" maxlength="5000"></textarea>
+				</label>
+				<div class="kk-hp" aria-hidden="true">
+					<label>ウェブサイト<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+				</div>
+				<input type="hidden" name="t" />
+				<button type="submit" class="kk-form__submit">送信する</button>
+				<p class="kk-form__msg" role="status" aria-live="polite"></p>
+			</form>
+			<p class="kk-contact__note">
+				いただいた個人情報は、お問い合わせへの返信のためだけに使います。詳しくは<a href="/pages/privacy-policy">プライバシーポリシー</a>をご覧ください。
+			</p>
+		</div>
+	</section>
+
+	<script>
+		const form = document.getElementById("kk-contact-form") as HTMLFormElement | null;
+		if (form) {
+			const t = form.querySelector<HTMLInputElement>('input[name="t"]');
+			if (t) t.value = String(Date.now());
+			const msg = form.querySelector<HTMLElement>(".kk-form__msg");
+			const btn = form.querySelector<HTMLButtonElement>(".kk-form__submit");
+			form.addEventListener("submit", async (e) => {
+				e.preventDefault();
+				if (!form.reportValidity()) return;
+				if (btn) btn.disabled = true;
+				if (msg) msg.textContent = "送信しています…";
+				try {
+					const res = await fetch("/api/contact", { method: "POST", body: new FormData(form) });
+					const data = await res.json().catch(() => ({ ok: false }));
+					if (res.ok && data.ok) {
+						form.reset();
+						if (msg) msg.textContent = "送信しました。お問い合わせありがとうございます。";
+					} else {
+						if (msg) msg.textContent = data.error || "送信できませんでした。もう一度お試しください。";
+						if (btn) btn.disabled = false;
+					}
+				} catch {
+					if (msg) msg.textContent = "送信できませんでした。通信環境を確認してもう一度お試しください。";
+					if (btn) btn.disabled = false;
+				}
+			});
+		}
+	</script>
+</Base>
+
+<style>
+	.kk-contact { max-width: 680px; margin-inline: auto; padding-block: 2.5rem 4rem; }
+	.kk-contact__title { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); text-align: center; margin-bottom: 1rem; }
+	.kk-contact__lead { line-height: 1.9; margin-bottom: 2rem; }
+	.kk-form { display: grid; gap: 1.2rem; }
+	.kk-form label { display: grid; gap: 0.4rem; font-weight: 700; font-size: 0.95rem; }
+	.kk-form input, .kk-form select, .kk-form textarea {
+		font: inherit; font-weight: 400; padding: 0.7em 0.8em; border: 1px solid #ccc; border-radius: 6px; background: #fff; color: #222;
+	}
+	.kk-form textarea { resize: vertical; }
+	.req { display: inline-block; margin-left: 0.5em; font-size: 0.75rem; color: #fff; background: #e8792b; padding: 0.05em 0.5em; border-radius: 3px; font-weight: 700; }
+	.kk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+	.kk-form__submit { justify-self: center; background: #e8792b; color: #fff; border: 0; border-radius: 999px; padding: 0.9em 3em; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+	.kk-form__submit:disabled { opacity: 0.6; cursor: default; }
+	.kk-form__msg { text-align: center; min-height: 1.5em; }
+	.kk-contact__note { margin-top: 2rem; font-size: 0.85rem; color: #666; line-height: 1.8; }
+</style>
