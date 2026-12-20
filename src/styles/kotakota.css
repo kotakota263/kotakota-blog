@@ -1,0 +1,105 @@
+/* kotakotaブログ 見た目の調整（WordPress / Cocoon に近い読みやすさ） */
+:root {
+	--kk-accent: #e8792b;
+	--kk-accent-soft: #fdf1e6;
+	--kk-accent-line: #f5c79e;
+}
+
+/* 記事タイトル：大きすぎず、本文の幅にそろえて中央に */
+html body .post-header__inner {
+	max-width: var(--content-width, 720px);
+	margin-inline: auto;
+	text-align: center;
+}
+html body .post-header__tags {
+	justify-content: center;
+}
+html body .post-header__title {
+	font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.1rem);
+	line-height: 1.5;
+	letter-spacing: 0.01em;
+	max-width: none;
+	margin-inline: auto;
+}
+html body .post-header__lead {
+	margin-inline: auto;
+}
+html body .back-link {
+	justify-content: center;
+}
+
+/* 一覧ページの大見出しも少し控えめに */
+html body .intro__title {
+	font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
+	line-height: 1.35;
+}
+
+/* 本文：日本語が読みやすい行間 */
+html body .prose {
+	font-size: 1.0625rem;
+	line-height: 1.95;
+	letter-spacing: 0.02em;
+}
+
+/* 見出し（H2）：帯＋左のアクセント線 */
+html body .prose h2 {
+	font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
+	line-height: 1.55;
+	background: var(--kk-accent-soft);
+	border-left: 6px solid var(--kk-accent);
+	border-radius: 4px;
+	padding: 0.75em 0.9em;
+	margin-block-start: 2.6em;
+}
+
+/* 見出し（H3）：左線＋下線 */
+html body .prose h3 {
+	font-size: clamp(1.08rem, 1rem + 0.35vw, 1.22rem);
+	line-height: 1.6;
+	border-left: 4px solid var(--kk-accent);
+	border-bottom: 1px solid var(--kk-accent-line);
+	padding: 0.35em 0.7em;
+	margin-block-start: 2em;
+}
+
+/* 見出し（H4） */
+html body .prose h4 {
+	font-size: 1.05rem;
+	color: var(--kk-accent);
+	padding-left: 0.2em;
+}
+
+/* 目次の中の見出しは装飾しない */
+html body .prose .toc-box h2,
+html body .prose .toc-box h3 {
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+/* 引用ブロック（復元したWordPressの引用） */
+html body .prose .wp-block-quote {
+	border-left: 4px solid var(--kk-accent-line);
+	background: #fafafa;
+	padding: 0.8em 1em;
+	border-radius: 4px;
+}
+
+/* WordPressから復元した表・楽天の商品リンク */
+html body .prose .wp-block-table {
+	overflow-x: auto;
+}
+html body .prose .wp-block-table table {
+	width: 100%;
+	border-collapse: collapse;
+}
+html body .prose .wp-block-table td,
+html body .prose .wp-block-table th {
+	border: 1px solid #e5e5e5;
+	padding: 0.5em 0.7em;
+	vertical-align: top;
+}
+html body .prose .wp-block-table img {
+	max-width: 100%;
+	height: auto;
+}
