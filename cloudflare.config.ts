@@ -26,6 +26,10 @@ export default defineConfig({
 			SESSION: bindings.kv({
 				id: "8aa6a1aed6684e1da9081eafe7bb5df3",
 			}),
+			CONTACT_MAIL: bindings.sendEmail({
+				destinationAddress: "amiraaze88@gmail.com",
+				allowedSenderAddresses: ["contact@send.kotakotaouyama.com"],
+			}),
 			EMDASH_ROOMS: bindings.durableObject({
 				worker: "kotakota-blog",
 				exportName: "EmDashRoom",
