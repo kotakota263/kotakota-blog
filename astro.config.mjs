@@ -1,6 +1,7 @@
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
+import { cloudflareEmail } from "@emdash-cms/cloudflare/plugins";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 import { Features } from "lightningcss";
@@ -28,6 +29,13 @@ export default defineConfig({
 		emdash({
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
+			// 管理画面のログイン用メール（マジックリンク）。お問い合わせと同じ送信設定を使う
+			plugins: [
+				cloudflareEmail({
+					binding: "CONTACT_MAIL",
+					from: { email: "contact@send.kotakotaouyama.com", name: "kotakotaブログ" },
+				}),
+			],
 		}),
 	],
 	fonts: [
