@@ -78,6 +78,8 @@ const bylines = post.data.bylines ?? [];
 
 // Get reading time
 const readingTime = getReadingTime(post.data.content);
+// 商品リンク（アフィリエイト）がある記事には「PR」表示を自動で出す（ステマ規制対応）
+const hasAffiliate = /moshimo\.com|amzn\.to|amazon\.co\.jp|rakuten\.co\.jp|a8\.net|valuecommerce|shopping\.yahoo|px\.a8/.test(JSON.stringify(post.data.content ?? []));
 
 // This post's tags are already hydrated onto the entry by getEmDashEntry —
 // no extra query needed.
@@ -164,6 +166,9 @@ const hasHeadings = (post.data.content ?? []).some(
 							</ul>
 						)
 					}
+					{hasAffiliate && (
+						<p class="kk-pr-notice"><span class="kk-pr-notice__badge">PR</span>本記事にはプロモーション（広告）が含まれています。</p>
+					)}
 					<h1 class="intro__title post-header__title" {...post.edit.title}>
 						{post.data.title}
 					</h1>
