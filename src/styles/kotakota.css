@@ -256,3 +256,24 @@ html body .prose .wp-block-table img {
 	.kk-footer__links { flex-direction: column; }
 	.kk-footer__links li, .kk-footer__links li:last-child { border: 0; border-bottom: 1px solid #eee; }
 }
+
+/* PR表示（アフィリエイトのある記事） */
+.kk-pr-notice {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	margin: 0 auto 0.9rem;
+	font-size: 0.8rem;
+	color: #666;
+}
+.kk-pr-notice__badge {
+	display: inline-block;
+	padding: 0.05em 0.55em;
+	border: 1px solid #bbb;
+	border-radius: 4px;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	color: #777;
+}
