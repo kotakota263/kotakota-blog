@@ -277,3 +277,11 @@ html body .prose .wp-block-table img {
 	letter-spacing: 0.05em;
 	color: #777;
 }
+
+/* 赤太字（記事の中で「太字＋斜体」の両方がついた文字を赤い太字で表示する） */
+article strong em,
+article em strong {
+	color: #e0382e;
+	font-style: normal;
+	font-weight: 700;
+}
