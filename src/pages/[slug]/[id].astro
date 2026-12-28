@@ -27,6 +27,15 @@ if (!slug) {
 // WordPress時代のURL（/記事名/番号/）。番号が違えば正しいURLへ、知らない記事名なら404
 const wpId = WP_IDS[slug];
 if (!wpId) {
+	// WordPressで記事名（スラッグ）を変える前の古いURL。番号が同じ記事があれば、今のURLへ301で転送する
+	const oldId = Number(Astro.params.id);
+	const current = Number.isFinite(oldId)
+		? Object.keys(WP_IDS).find((s) => WP_IDS[s] === oldId)
+		: undefined;
+	const target = current ? (await getEmDashEntry("posts", current)).entry : null;
+	if (current && target) {
+		return Astro.redirect(`/${encodeURIComponent(current)}/${oldId}/`, 301);
+	}
 	return Astro.rewrite("/404");
 }
 if (String(wpId) !== String(Astro.params.id)) {
