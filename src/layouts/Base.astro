@@ -1429,6 +1429,23 @@ const year = new Date().getFullYear();
 				searchInput.focus();
 			});
 		</script>
+		<script is:inline>
+			// A8.net の自動切り替え広告（brandsafe）を表示する。記事内の .kk-a8bs の data 属性から呼び出す
+			(function () {
+				var els = document.querySelectorAll(".kk-a8bs[data-params]");
+				if (!els.length) return;
+				var s = document.createElement("script");
+				s.src = "https://ad-verification.a8.net/ad/js/brandsafe.js";
+				s.async = true;
+				s.onload = function () {
+					if (typeof window.brandsafe_js_async !== "function") return;
+					els.forEach(function (el) {
+						window.brandsafe_js_async("//ad-verification.a8.net/ad", el.dataset.params, el.dataset.sad, el.dataset.mat);
+					});
+				};
+				document.head.appendChild(s);
+			})();
+		</script>
 		<EmDashBodyEnd page={pageCtx} />
 	</body>
 </html>
