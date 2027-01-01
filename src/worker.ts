@@ -10,7 +10,7 @@ export { EmDashRoom, EmDashRoomSite, PluginBridge } from "@emdash-cms/cloudflare
  * 2回目からは保存したものをすぐ返す。
  *
  * - 保存から5分を過ぎたものは、いったん保存済みのものを返しつつ、裏で作り直す
- * - ログイン中の人（Cookieあり）、管理画面、検索、お問い合わせ、URLに「?」があるものは保存しない
+ * - ログイン中の人、管理画面、検索、お問い合わせ、URLに「?」があるものは保存しない
  * - 正常なページ（200）のHTMLだけを保存する
  */
 const FRESH_SECONDS = 300;
@@ -28,7 +28,10 @@ function isCacheable(request: Request): boolean {
 	if (url.hostname !== "kotakotaouyama.com") return false;
 	if (url.search) return false;
 	if (SKIP_PREFIXES.some((p) => url.pathname.startsWith(p))) return false;
-	if (request.headers.get("cookie") || request.headers.get("authorization")) return false;
+	// ログイン中（管理画面のセッション）や編集モードの人には、いつも作りたてのページを返す。
+	// WordPress時代の古いCookieなど、関係ないCookieは気にしない
+	if (/astro-session|emdash/i.test(request.headers.get("cookie") ?? "")) return false;
+	if (request.headers.get("authorization")) return false;
 	if (!(request.headers.get("accept") ?? "").includes("text/html")) return false;
 	return true;
 }
