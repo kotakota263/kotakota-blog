@@ -115,7 +115,8 @@ const year = new Date().getFullYear();
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="google-site-verification" content="wgXucUS4ZHpFm1W74IxqSOfxAgSrD1T64kZMcDmxv2w" />
-		<Font cssVariable="--font-body" preload />
+		{/* 日本語フォントは100以上のファイルに分かれているため、先読み（preload）すると表示が遅くなる。必要な文字の分だけ読み込ませる */}
+		<Font cssVariable="--font-body" />
 		<Font cssVariable="--font-mono" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
